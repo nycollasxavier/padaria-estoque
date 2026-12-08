@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Padaria – Controle de Estoque</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/style.css" />
+        <link rel="stylesheet" href="css/contagem.css" />
+        <link rel="stylesheet" href="css/pedidos.css" />
+    </head>
+    <body>
+        <div class="app">
+            <!-- ============ BARRA LATERAL ============ -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <span class="brand__logo" aria-hidden="true">🥖</span>
+                    <div>
+                        <div class="brand__name">Padaria</div>
+                        <div class="brand__sub">Controle de Estoque</div>
+                    </div>
+                </div>
+
+                <nav class="nav" aria-label="Menu principal">
+                    <a
+                        class="nav__item"
+                        href="#dashboard"
+                        data-page="dashboard"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z" />
+                        </svg>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="nav__item" href="#produtos" data-page="produtos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2 3 6.5v11L12 22l9-4.5v-11zm0 2.2 5.9 2.9L12 10 6.1 7.1zM5 8.7l6 3v7.6l-6-3zm8 10.6v-7.6l6-3v7.6z"
+                            />
+                        </svg>
+                        <span>Produtos</span>
+                    </a>
+                    <a
+                        class="nav__item"
+                        href="#relatorios"
+                        data-page="relatorios"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M3 20h18v2H3zM4 12h3v7H4zm5-4h3v11H9zm5-4h3v15h-3zm5 6h3v9h-3z"
+                            />
+                        </svg>
+                        <span>Relatórios</span>
+                    </a>
+                    <a class="nav__item" href="#contagem" data-page="contagem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M9 2h6a1 1 0 0 1 1 1v1h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V3a1 1 0 0 1 1-1zm1 2v2h4V4zm5.3 6.3-4.3 4.3-2.3-2.3-1.4 1.4 3.7 3.7 5.7-5.7z"
+                            />
+                        </svg>
+                        <span>Contagem</span>
+                    </a>
+                    <a class="nav__item" href="#pedidos" data-page="pedidos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 5h11v10H3zm11 3h4l3 3.5V15h-7zM6.5 19a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm11 0a2 2 0 1 1 0-4 2 2 0 0 1 0 4zM5 7v2h7V7zm0 3v2h5v-2z" />
+                        </svg>
+                        <span>Pedidos</span>
+                    </a>
+                    <button class="btn-import" id="btn-importar" type="button">
+                        Importar
+                    </button>
+                    <input
+                        type="file"
+                        id="input-arquivo"
+                        accept=".xlsx,.xlsm,.csv"
+                        hidden
+                    />
+                </nav>
+
+                <div class="sidebar__foot">
+                    <div class="file-info" id="file-info"></div>
+                    <button
+                        class="link-btn"
+                        id="btn-restaurar"
+                        type="button"
+                        hidden
+                    >
+                        Voltar à planilha original
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ============ CONTEÚDO ============ -->
+            <div class="main">
+                <header class="topbar">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle
+                                cx="10.5"
+                                cy="10.5"
+                                r="6.5"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            />
+                            <path
+                                d="m15.5 15.5 5 5"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                            />
+                        </svg>
+                        <input
+                            type="search"
+                            id="busca-global"
+                            placeholder="Buscar produto..."
+                            autocomplete="off"
+                            aria-label="Buscar produto"
+                        />
+                    </label>
+                    <div class="user">
+                        <span class="user__avatar" aria-hidden="true">
+                            <svg viewBox="0 0 36 36">
+                                <circle cx="18" cy="18" r="18" fill="#6f6fe0" />
+                                <circle cx="18" cy="14" r="6" fill="#fff" />
+                                <path
+                                    d="M6 31c2-6 7-8 12-8s10 2 12 8c-3 3-7.500 5-12 5s-9-2-12-5z"
+                                    fill="#fff"
+                                />
+                                <path
+                                    d="M13 10.500c1-3 9-3 10 0-3-1-7-1-10 0z"
+                                    fill="#f08a3c"
+                                />
+                            </svg>
+                        </span>
+                        <span class="user__name">Nycollas</span>
+                    </div>
+                </header>
+
+                <main class="content">
+                    <!-- ---------- DASHBOARD ---------- -->
+                    <section class="page" id="page-dashboard" hidden>
+                        <div class="page__head">
+                            <div>
+                                <h1>Bem-vindo(a)!</h1>
+                                <p class="page__sub">
+                                    Aqui está o resumo do estoque da sua
+                                    padaria.
+                                </p>
+                            </div>
+                            <div class="page__date" data-date></div>
+                        </div>
+
+                        <div class="cards cards--4" id="cards-dashboard"></div>
+
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2>Abaixo do Recomendável</h2>
+                                <button
+                                    class="panel__link"
+                                    type="button"
+                                    data-go="produtos"
+                                    data-status="abaixo"
+                                >
+                                    Ver todos
+                                </button>
+                            </div>
+                            <div class="list" id="lista-abaixo"></div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2>
+                                    Endereço e Código
+                                    <small>— itens em falta</small>
+                                </h2>
+                                <button
+                                    class="panel__link"
+                                    type="button"
+                                    data-go="produtos"
+                                    data-status="falta"
+                                >
+                                    Ver todos
+                                </button>
+                            </div>
+                            <div class="list" id="lista-endereco"></div>
+                        </section>
+                    </section>
+
+                    <!-- ---------- PRODUTOS ---------- -->
+                    <section class="page" id="page-produtos" hidden>
+                        <div class="page__head page__head--end">
+                            <div class="page__date" data-date></div>
+                        </div>
+
+                        <div class="cards cards--3" id="cards-produtos"></div>
+
+                        <div class="filters">
+                            <select
+                                id="f-setor"
+                                aria-label="Filtrar por setor"
+                            ></select>
+                            <input
+                                type="search"
+                                id="f-codigo"
+                                placeholder="Buscar Código..."
+                                autocomplete="off"
+                                aria-label="Buscar por código"
+                            />
+                            <select
+                                id="f-status"
+                                aria-label="Filtrar por situação"
+                            >
+                                <option value="">Todas as situações</option>
+                                <option value="falta">Em falta</option>
+                                <option value="abaixo">Abaixo</option>
+                                <option value="ideal">Ideal</option>
+                                <option value="acima">Acima</option>
+                            </select>
+                        </div>
+
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2>
+                                    Produtos
+                                    <small id="produtos-contagem"></small>
+                                </h2>
+                                <button
+                                    class="panel__link"
+                                    type="button"
+                                    id="btn-limpar"
+                                >
+                                    Limpar filtros
+                                </button>
+                            </div>
+                            <div class="list" id="lista-produtos"></div>
+                            <div class="more">
+                                <button
+                                    class="btn-more"
+                                    id="btn-mais"
+                                    type="button"
+                                    hidden
+                                ></button>
+                            </div>
+                        </section>
+                    </section>
+
+                    <!-- ---------- RELATÓRIOS ---------- -->
+                    <section class="page" id="page-relatorios" hidden>
+                        <div class="page__head">
+                            <div>
+                                <h1>Relatórios</h1>
+                                <p class="page__sub">
+                                    Gráficos e análises gerados a partir da
+                                    planilha carregada.
+                                </p>
+                            </div>
+                            <div class="page__date" data-date></div>
+                        </div>
+
+                        <div class="filters filters--one">
+                            <select
+                                id="r-setor"
+                                aria-label="Setor do relatório"
+                            ></select>
+                        </div>
+
+                        <div class="cards cards--4" id="cards-relatorios"></div>
+
+                        <div class="grid-2">
+                            <section class="panel">
+                                <div class="panel__head">
+                                    <h2>Situação geral do estoque</h2>
+                                </div>
+                                <div class="chart-donut">
+                                    <div
+                                        id="chart-donut"
+                                        class="chart-box chart-box--donut"
+                                    ></div>
+                                    <ul class="legend" id="legend-donut"></ul>
+                                </div>
+                            </section>
+
+                            <section class="panel">
+                                <div class="panel__head">
+                                    <h2>Situação por setor</h2>
+                                </div>
+                                <div id="chart-setores" class="chart-box"></div>
+                                <ul
+                                    class="legend legend--row"
+                                    id="legend-setores"
+                                ></ul>
+                            </section>
+                        </div>
+
+                        <div class="grid-2">
+                            <section class="panel">
+                                <div class="panel__head">
+                                    <h2>
+                                        10 maiores faltas
+                                        <small>(recomendável − atual)</small>
+                                    </h2>
+                                </div>
+                                <div id="chart-faltas" class="chart-box"></div>
+                            </section>
+
+                            <section class="panel">
+                                <div class="panel__head">
+                                    <h2>
+                                        10 maiores excessos
+                                        <small>(atual − recomendável)</small>
+                                    </h2>
+                                </div>
+                                <div
+                                    id="chart-excessos"
+                                    class="chart-box"
+                                ></div>
+                            </section>
+                        </div>
+
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2>Resumo por setor</h2>
+                            </div>
+                            <div class="table-wrap">
+                                <table
+                                    class="table"
+                                    id="tabela-setores"
+                                ></table>
+                            </div>
+                        </section>
+                    </section>
+
+
+                    <!-- ---------- PEDIDOS ---------- -->
+                    <section class="page" id="page-pedidos" hidden>
+                        <div class="page__head">
+                            <div>
+                                <h1>Pedidos das lojas</h1>
+                                <p class="page__sub">
+                                    Separe o romaneio no celular e prepare a
+                                    baixa no PAD.
+                                </p>
+                            </div>
+                            <div class="page__date" data-date></div>
+                        </div>
+
+                        <div class="pd-rom">
+                            <div class="pd-rom__info">
+                                <span class="pd-rom__tag" id="pd-tag"></span>
+                                <strong id="pd-titulo">Nenhum romaneio carregado</strong>
+                                <span id="pd-arquivo"></span>
+                            </div>
+                            <div class="ct-acts">
+                                <button type="button" class="ct-btn" id="pd-importar">Importar romaneio</button>
+                                <input type="file" id="pd-arq" accept=".xlsx,.xlsm" hidden />
+                                <button type="button" class="ct-btn ct-btn--pri" id="pd-baixar">Baixar romaneio preenchido</button>
+                                <button type="button" class="ct-btn ct-btn--ghost pd-remover" id="pd-remover">Remover romaneio</button>
+                            </div>
+                        </div>
+
+                        <div class="pd-steps" role="tablist" aria-label="Etapas">
+                            <button type="button" role="tab" data-etapa="sep" id="pd-tab-sep">1. Separar</button>
+                            <button type="button" role="tab" data-etapa="pad" id="pd-tab-pad">2. Somas para o PAD</button>
+                        </div>
+
+                        <!-- etapa 1 -->
+                        <div id="pd-sep">
+                            <div class="pd-lojas" id="pd-lojas" role="group" aria-label="Lojas"></div>
+                            <div class="cards cards--4" id="pd-cards"></div>
+                            <div class="ct-bar" aria-hidden="true"><i id="pd-barra"></i></div>
+                            <div class="pd-alerta" id="pd-alerta" hidden></div>
+                            <div class="filters">
+                                <input type="search" id="pd-busca" placeholder="Buscar produto ou código…" autocomplete="off" aria-label="Buscar no pedido" />
+                                <select id="pd-filtro" aria-label="Mostrar">
+                                    <option value="">Todos os itens</option>
+                                    <option value="pend">Ainda não separados</option>
+                                    <option value="exc">Parciais e "não tem"</option>
+                                    <option value="zero">Saldo zero no estoque</option>
+                                </select>
+                                <button type="button" class="ct-btn" id="pd-tudo">Marcar visíveis como separados</button>
+                            </div>
+                            <section class="panel">
+                                <div class="panel__head">
+                                    <h2 id="pd-loja-tit">Itens</h2>
+                                    <small class="pd-legenda">Tudo começa como <b>completo</b>. Mexa só no que foi parcial ou não tinha.</small>
+                                </div>
+                                <div class="list" id="pd-lista"></div>
+                            </section>
+                        </div>
+
+                        <!-- etapa 2 -->
+                        <div id="pd-pad" hidden>
+                            <div class="pd-somar">
+                                <span>Somar as lojas:</span>
+                                <div class="pd-lojas pd-lojas--mini" id="pd-somar" role="group" aria-label="Lojas que entram na soma"></div>
+                            </div>
+                            <div class="cards cards--3" id="pd-cards-pad"></div>
+                            <section class="panel pd-saida" id="pd-saida"></section>
+                            <div class="filters">
+                                <input type="search" id="pd-busca2" placeholder="Buscar produto ou código…" autocomplete="off" aria-label="Buscar na lista de somas" />
+                                <select id="pd-filtro2" aria-label="Mostrar">
+                                    <option value="">Todos os produtos</option>
+                                    <option value="pend">Ainda não lançados</option>
+                                </select>
+                                <button type="button" class="ct-btn ct-btn--ghost" id="pd-zerar-lanc">Desmarcar todos</button>
+                            </div>
+                            <div class="pd-deps" id="pd-deps"></div>
+                        </div>
+                    </section>
+
+                    <!-- ---------- CONTAGEM ---------- -->
+                    <section class="page" id="page-contagem" hidden>
+                        <div class="page__head">
+                            <div>
+                                <h1>Contagem</h1>
+                                <p class="page__sub">
+                                    Conte os produtos e compare com o saldo da
+                                    planilha carregada.
+                                </p>
+                            </div>
+                            <div class="page__date" data-date></div>
+                        </div>
+
+                        <div class="ct-sess">
+                            <label>
+                                Nome da contagem
+                                <input id="ct-nome" maxlength="60" />
+                            </label>
+                            <div class="ct-acts">
+                                <button type="button" class="ct-btn ct-btn--pri" id="ct-exportar">
+                                    Exportar Excel
+                                </button>
+                                <button type="button" class="ct-btn" id="ct-aplicar">
+                                    Atualizar saldos
+                                </button>
+                                <button type="button" class="ct-btn" id="ct-novo">
+                                    Adicionar produto
+                                </button>
+                                <button type="button" class="ct-btn ct-btn--ghost" id="ct-zerar">
+                                    Nova contagem
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="cards cards--4" id="ct-cards"></div>
+                        <div class="ct-bar" aria-hidden="true"><i id="ct-barra"></i></div>
+
+                        <div class="filters">
+                            <select id="ct-setor" aria-label="Setor"></select>
+                            <input
+                                type="search"
+                                id="ct-busca"
+                                placeholder="Código ou nome… (Enter abre o teclado)"
+                                autocomplete="off"
+                                aria-label="Buscar produto para contar"
+                            />
+                            <select id="ct-situacao" aria-label="Situação da contagem">
+                                <option value="">Todos</option>
+                                <option value="pend">Faltam contar</option>
+                                <option value="dv">Com diferença</option>
+                                <option value="feito">Já contados</option>
+                            </select>
+                        </div>
+
+                        <section class="panel">
+                            <div class="panel__head">
+                                <h2>
+                                    Produtos para contar
+                                    <small id="ct-qtd"></small>
+                                </h2>
+                                <button class="panel__link" type="button" id="ct-limpar">
+                                    Limpar filtros
+                                </button>
+                            </div>
+                            <div class="list" id="ct-lista"></div>
+                            <div class="more">
+                                <button class="btn-more" id="ct-mais" type="button" hidden></button>
+                            </div>
+                        </section>
+                        <p class="ct-nota" id="ct-nota"></p>
+                    </section>
+                </main>
+            </div>
+        </div>
+
+
+        <!-- ============ CONTAGEM: TECLADO ============ -->
+        <div class="ct-ov" id="ct-pad" hidden>
+            <div class="ct-dlg" role="dialog" aria-modal="true" aria-labelledby="ct-p-nome">
+                <div class="ct-dlg__top" id="ct-p-info"></div>
+                <h2 id="ct-p-nome"></h2>
+                <p class="ct-dlg__sub" id="ct-p-saldo"></p>
+                <div class="ct-disp">
+                    <span class="ct-disp__n"><span id="ct-p-val">0</span><small id="ct-p-un"></small></span>
+                    <small id="ct-p-prev"></small>
+                </div>
+                <div id="ct-cam" hidden>
+                    <button type="button" class="ct-camb" id="ct-cam-btn">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                        <span id="ct-cam-txt">Contar pela foto</span>
+                    </button>
+                    <input type="file" id="ct-cam-file" accept="image/*" capture="environment" hidden />
+                    <div class="ct-camres" id="ct-cam-res" hidden>
+                        <img id="ct-cam-img" alt="Foto enviada" />
+                        <p id="ct-cam-msg" role="status"></p>
+                    </div>
+                </div>
+                <p class="ct-kg" id="ct-kg" hidden>Item em KG: pese na balança e digite o peso.</p>
+                <div class="ct-pad" id="ct-teclas"></div>
+                <div class="ct-go">
+                    <button type="button" class="ct-btn" id="ct-p-ficar">Ficar</button>
+                    <button type="button" class="ct-btn ct-btn--pri" id="ct-p-somar">Somar</button>
+                </div>
+                <div class="ct-dlg__foot">
+                    <button type="button" class="ct-link" id="ct-p-editar">Editar produto</button>
+                    <button type="button" class="ct-btn ct-btn--ghost" id="ct-p-fechar">Fechar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============ CONTAGEM: PRODUTO ============ -->
+        <div class="ct-ov" id="ct-edit" hidden>
+            <div class="ct-dlg" role="dialog" aria-modal="true" aria-labelledby="ct-e-tit">
+                <h2 id="ct-e-tit">Produto</h2>
+                <p class="ct-dlg__sub" id="ct-e-aviso"></p>
+                <form id="ct-e-form">
+                    <label class="ct-fld">Nome<input id="ct-e-nome" required /></label>
+                    <div class="ct-2">
+                        <label class="ct-fld">Setor<input id="ct-e-setor" list="ct-dl-setor" required /></label>
+                        <label class="ct-fld">Unidade<input id="ct-e-un" list="ct-dl-un" placeholder="UN, PCT, CX…" /></label>
+                    </div>
+                    <div class="ct-2">
+                        <label class="ct-fld">Código<input id="ct-e-cod" placeholder="Opcional" /></label>
+                        <label class="ct-fld">Endereço<input id="ct-e-end" placeholder="Ex.: Cor/6F 6F-C" /></label>
+                    </div>
+                    <div class="ct-2">
+                        <label class="ct-fld">Saldo atual<input id="ct-e-saldo" inputmode="decimal" /></label>
+                        <label class="ct-fld">Recomendável<input id="ct-e-rec" inputmode="decimal" /></label>
+                    </div>
+                    <label class="ct-fld">Unidades dentro de cada embalagem
+                        <input id="ct-e-emb" inputmode="decimal" placeholder="Ex.: 50 por caixa (opcional)" />
+                    </label>
+                    <div class="ct-dlg__foot">
+                        <button type="button" class="ct-link ct-link--del" id="ct-e-excluir">Excluir</button>
+                        <button type="button" class="ct-btn ct-btn--ghost" id="ct-e-cancelar">Cancelar</button>
+                        <button class="ct-btn ct-btn--pri">Salvar</button>
+                    </div>
+                </form>
+                <datalist id="ct-dl-setor"></datalist>
+                <datalist id="ct-dl-un"><option value="UN"><option value="PCT"><option value="CX"><option value="FD"><option value="KG"><option value="RL"><option value="GL"></datalist>
+            </div>
+        </div>
+
+        <!-- ============ CONTAGEM: CONFIRMAÇÃO ============ -->
+        <div class="ct-ov" id="ct-conf" hidden>
+            <div class="ct-dlg" role="alertdialog" aria-modal="true" aria-labelledby="ct-c-tit">
+                <h2 id="ct-c-tit"></h2>
+                <p class="ct-dlg__sub" id="ct-c-msg"></p>
+                <div class="ct-dlg__foot">
+                    <button type="button" class="ct-btn ct-btn--ghost" id="ct-c-nao">Cancelar</button>
+                    <button type="button" class="ct-btn ct-btn--pri" id="ct-c-sim">Confirmar</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast ct-desfazer" id="ct-toast" role="status" hidden>
+            <span id="ct-toast-msg"></span>
+            <button type="button" id="ct-toast-undo">Desfazer</button>
+        </div>
+
+        <div
+            class="toast"
+            id="toast"
+            role="status"
+            aria-live="polite"
+            hidden
+        ></div>
+
+        <script src="js/sync.js"></script>
+        <script src="js/vendor/jszip.min.js"></script>
+        <script src="js/data.js"></script>
+        <script src="js/app.js"></script>
+        <script src="js/contagem.js"></script>
+        <script src="js/pedidos.js"></script>
+    </body>
+</html>
